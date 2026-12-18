@@ -5,11 +5,11 @@ import * as z from 'zod';
 import { logarChamada } from '../../log.js';
 import { textosNovosEpico5 } from '../../rules/copy-app.js';
 import { erros, textosParaOModelo } from '../../rules/messages.js';
-import { FORMULARIOS_HTML } from '../../ui/generated.js';
 import { semCamposClinicos, type ToolContext } from '../context.js';
 import { lerPacientesOpcoes, pacienteParaFormulario, type PacienteDaLinha } from '../shared/pacientes.js';
 import { fluxoComPrevia, resposta, type Normalizado } from '../shared/previa.js';
-import { registrarRecurso, uriVersionada } from '../shared/recurso.js';
+import { FORMULARIOS_RESOURCE_URI } from '../shared/recurso.js';
+import { metaDoFormulario } from '../shared/formularios.js';
 import { textoDoRegistroParaOModelo } from './texto.js';
 import type { Campo, Candidato, ErroDeRegistro, PreenchimentoDeRegistro, RespostaDeRegistro } from './tipos.js';
 
@@ -25,8 +25,7 @@ import type { Campo, Candidato, ErroDeRegistro, PreenchimentoDeRegistro, Respost
  * o formulário manda é só o que mudar, nunca o estado atual.
  */
 
-const HTML = FORMULARIOS_HTML.record ?? '';
-export const REGISTRO_RESOURCE_URI = uriVersionada('registro', HTML);
+export const REGISTRO_RESOURCE_URI = FORMULARIOS_RESOURCE_URI;
 /** Quantos candidatos o formulário mostra quando a frase não basta (agente: RECENTES). */
 export const RECENTES = 6;
 
@@ -214,7 +213,7 @@ export function registrarAcaoDeRegistro<R>(server: McpServer, ctx: ToolContext, 
       const vazio = p.candidatos.length || (def.porPaciente && !p.paciente?.paciente_id) ? '' : ` ${def.vazio}`;
       const avisos = p.avisos.length ? ` Avisos: ${p.avisos.join('; ')}.` : '';
       // Segunda tranca de P5: mesmo que uma ação um dia leia a coluna, ela não sai.
-      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto(def.qual)}${avisos}${vazio}` }], structuredContent: semCamposClinicos(p) };
+      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto(def.qual)}${avisos}${vazio}` }], structuredContent: semCamposClinicos(p), _meta: metaDoFormulario('record') };
     });
     registerAppTool(server, `salvar_${def.acao}`, {
       description: `Grava a ${def.qual} conferida pela pessoa no formulário. Chamada só pelo formulário.`,
@@ -240,12 +239,11 @@ export function registrarAcaoDeRegistro<R>(server: McpServer, ctx: ToolContext, 
 }
 
 /**
- * Recurso do formulário e `listar_registros` (app): quando a pessoa escolhe o paciente
+ * `listar_registros` (app; o recurso é o único dos formulários, em shared/recurso.ts): quando a pessoa escolhe o paciente
  * no formulário, devolve os candidatos dele para a mesma ação e o mesmo pedido.
  */
 export function registrarComunsDeRegistro(server: McpServer, ctx: ToolContext, defs: Array<DefDeRegistro<never>>): void {
   if (ctx.ui === 'nao') return;
-  registrarRecurso(server, 'Formulário de edição e exclusão', REGISTRO_RESOURCE_URI, HTML);
   server.registerTool('listar_registros', {
     description: 'Os registros candidatos de um paciente para uma edição ou exclusão. Usada pelo formulário.',
     inputSchema: z.object({

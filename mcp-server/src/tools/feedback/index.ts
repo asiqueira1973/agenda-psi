@@ -5,10 +5,10 @@ import * as z from 'zod';
 import { logarChamada } from '../../log.js';
 import { copyFeedbackDoApp, textosNovosEpico5 } from '../../rules/copy-app.js';
 import { erros } from '../../rules/messages.js';
-import { FORMULARIOS_HTML } from '../../ui/generated.js';
 import type { ToolContext } from '../context.js';
 import { fluxoComPrevia, registrarFallback, type Normalizado } from '../shared/previa.js';
-import { registrarRecurso, uriVersionada } from '../shared/recurso.js';
+import { FORMULARIOS_RESOURCE_URI } from '../shared/recurso.js';
+import { metaDoFormulario } from '../shared/formularios.js';
 import { CATEGORIAS, textoDoFeedback, textoDoFeedbackParaOModelo, validarFeedback, type FeedbackNormalizado } from './model.js';
 
 /**
@@ -18,8 +18,7 @@ import { CATEGORIAS, textoDoFeedback, textoDoFeedbackParaOModelo, validarFeedbac
  * como o app.
  */
 
-const HTML = FORMULARIOS_HTML.feedback ?? '';
-export const FEEDBACK_RESOURCE_URI = uriVersionada('feedback', HTML);
+export const FEEDBACK_RESOURCE_URI = FORMULARIOS_RESOURCE_URI;
 const ESPERA_DO_AVISO_MS = 1500;
 
 /** Entrada do modelo: espelha `propor_feedback` do agente, tudo opcional. */
@@ -96,7 +95,6 @@ export async function registrarFeedback(e: z.infer<typeof entradaFallback>, ctx:
 /** Registra a ação "feedback" conforme o cliente (13.4). */
 export function registrarAcaoFeedback(server: McpServer, ctx: ToolContext): void {
   if (ctx.ui !== 'nao') {
-    registrarRecurso(server, 'Formulário de feedback', FEEDBACK_RESOURCE_URI, HTML);
     registerAppTool(server, 'abrir_formulario_feedback', {
       title: copyFeedbackDoApp.titulo,
       description: DESCRICAO_ABRIR,
@@ -106,7 +104,7 @@ export function registrarAcaoFeedback(server: McpServer, ctx: ToolContext): void
       const inicio = performance.now();
       const p = preencherFeedback(args);
       logarChamada('abrir_formulario_feedback', inicio, true, ctx.sub);
-      return { content: [{ type: 'text', text: textosNovosEpico5.formularioAberto('feedback') }], structuredContent: p };
+      return { content: [{ type: 'text', text: textosNovosEpico5.formularioAberto('feedback') }], structuredContent: p, _meta: metaDoFormulario('feedback') };
     });
     registerAppTool(server, 'salvar_feedback', {
       description: 'Envia o feedback conferido pela pessoa no formulário. Chamada só pelo formulário de feedback.',

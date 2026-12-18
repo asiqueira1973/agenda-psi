@@ -5,8 +5,12 @@ import { lerConfig } from '../src/config.js';
 import { eventos } from '../src/events.js';
 import { formatarData, formatarDinheiro } from '../src/rules/format.js';
 import { createHash } from 'node:crypto';
-import { DESPESA_HTML } from '../src/ui/generated.js';
+import { FORMULARIOS_HTML } from '../src/ui/generated.js';
 import { DESPESA_RESOURCE_URI } from '../src/tools/expense/resource-uri.js';
+import { FORMULARIOS_RESOURCE_URI } from '../src/tools/shared/recurso.js';
+import { PAGAMENTO_RESOURCE_URI } from '../src/tools/payment/index.js';
+import { REGISTRO_RESOURCE_URI } from '../src/tools/records/motor.js';
+import { formularioDaFerramenta, formularioDoResultado, metaDoFormulario } from '../src/tools/shared/formularios.js';
 
 describe('eventos (21, pegadinha 5)', () => {
   const doApp = readFileSync(new URL('../../app/src/lib/analytics/events.ts', import.meta.url), 'utf8');
@@ -60,20 +64,53 @@ describe('configuração do segredo da prévia', () => {
 
 describe('HTML do formulário embutido (4.2, 17)', () => {
   it('existe, é um arquivo único e cabe no teto', () => {
-    expect(DESPESA_HTML).toContain('<form id="form"');
-    expect(DESPESA_HTML).not.toMatch(/<script[^>]+src=/);
-    expect(Buffer.byteLength(DESPESA_HTML)).toBeLessThan(300 * 1024);
+    // A marcação dos formulários vai dentro do código da página (ui/main.ts).
+    expect(FORMULARIOS_HTML).toMatch(/<form id=\\?"form\\?"/);
+    expect(FORMULARIOS_HTML).not.toMatch(/<script[^>]+src=/);
+    expect(Buffer.byteLength(FORMULARIOS_HTML)).toBeLessThan(1536 * 1024);
   });
   it('[hidden] vence o display das classes: erro escondido não pode aparecer (defeito visto no basic-host)', () => {
     // `.carregar-erro { display: flex }` sobrepunha o atributo hidden, e a mensagem de
     // erro ao carregar aparecia com as opções já carregadas.
-    expect(DESPESA_HTML).toMatch(/\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/);
+    expect(FORMULARIOS_HTML).toMatch(/\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/);
   });
 });
 
 describe('endereço do formulário versionado (épico 3)', () => {
   it('o hash no endereço é o do HTML embutido: mudou a tela, muda o endereço', () => {
-    const hash = createHash('sha256').update(DESPESA_HTML).digest('hex').slice(0, 12);
-    expect(DESPESA_RESOURCE_URI).toBe(`ui://agenda-psi/despesa-${hash}.html`);
+    const hash = createHash('sha256').update(FORMULARIOS_HTML).digest('hex').slice(0, 12);
+    expect(FORMULARIOS_RESOURCE_URI).toBe(`ui://agenda-psi/formularios-${hash}.html`);
+  });
+});
+
+describe('página única dos formulários (4.2, divergência de 18/12/2026)', () => {
+  it('todas as ferramentas de formulário apontam para o mesmo recurso', () => {
+    expect(new Set([DESPESA_RESOURCE_URI, PAGAMENTO_RESOURCE_URI, REGISTRO_RESOURCE_URI, FORMULARIOS_RESOURCE_URI]).size).toBe(1);
+  });
+  it('abaixo dos limites do diretório (2048 KB) e com o teto da seção 17 (1,5 MB)', () => {
+    expect(Buffer.byteLength(FORMULARIOS_HTML)).toBeLessThan(1536 * 1024);
+  });
+  it('código legível: nenhuma linha gigante de código minificado', () => {
+    const maior = Math.max(...FORMULARIOS_HTML.split('\n').map((l) => l.length));
+    expect(maior).toBeLessThan(20_000);
+  });
+  it('cada ferramenta abre o formulário certo', () => {
+    expect(formularioDaFerramenta('abrir_formulario_despesa')).toBe('expense');
+    expect(formularioDaFerramenta('abrir_formulario_sessoes')).toBe('sessions');
+    expect(formularioDaFerramenta('abrir_formulario_pagamento')).toBe('payment');
+    expect(formularioDaFerramenta('salvar_pagamentos')).toBe('payment');
+    expect(formularioDaFerramenta('abrir_formulario_paciente')).toBe('patient');
+    expect(formularioDaFerramenta('abrir_formulario_horario')).toBe('schedule');
+    expect(formularioDaFerramenta('abrir_formulario_feedback')).toBe('feedback');
+    for (const acao of ['edicao_paciente', 'edicao_sessao', 'exclusao_pagamento', 'edicao_despesa', 'troca_horario', 'remocao_horario']) {
+      expect(formularioDaFerramenta(`abrir_formulario_${acao}`), acao).toBe('record');
+    }
+    expect(formularioDaFerramenta('agenda_do_dia')).toBeNull();
+    expect(formularioDaFerramenta(undefined)).toBeNull();
+  });
+  it('o _meta do resultado diz o formulário, e só aceita os conhecidos', () => {
+    expect(formularioDoResultado({ _meta: metaDoFormulario('record') })).toBe('record');
+    expect(formularioDoResultado({ _meta: { 'agenda-psi/formulario': 'outro' } })).toBeNull();
+    expect(formularioDoResultado(undefined)).toBeNull();
   });
 });

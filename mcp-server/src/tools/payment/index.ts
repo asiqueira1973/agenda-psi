@@ -11,11 +11,11 @@ import { STATUS_PAGO } from '../../rules/db-literals.js';
 import { formatarData, formatarDinheiro } from '../../rules/format.js';
 import { erros } from '../../rules/messages.js';
 import { validarValorEmReais } from '../../rules/money.js';
-import { FORMULARIOS_HTML } from '../../ui/generated.js';
 import type { ToolContext } from '../context.js';
 import { lerPacientesOpcoes, pacienteParaFormulario, type PacienteDaLinha, type PacienteOpcao } from '../shared/pacientes.js';
 import { fluxoComPrevia, registrarFallback, resposta, type Normalizado } from '../shared/previa.js';
-import { registrarRecurso, uriVersionada } from '../shared/recurso.js';
+import { FORMULARIOS_RESOURCE_URI } from '../shared/recurso.js';
+import { metaDoFormulario } from '../shared/formularios.js';
 import { tituloDoSucesso } from '../sessions/model.js';
 import {
   resumoDoPagamento,
@@ -35,8 +35,7 @@ import {
  * Não cria sessão.
  */
 
-const HTML = FORMULARIOS_HTML.payment ?? '';
-export const PAGAMENTO_RESOURCE_URI = uriVersionada('pagamento', HTML);
+export const PAGAMENTO_RESOURCE_URI = FORMULARIOS_RESOURCE_URI;
 
 const itemDoModelo = z.object({
   paciente: z.string().optional().describe('Nome do paciente como a pessoa disse. O servidor procura no cadastro.'),
@@ -184,7 +183,6 @@ export async function registrarPagamentos(e: z.infer<typeof entradaFallback>, ct
 /** Registra a ação "pagamento" conforme o cliente (13.4). */
 export function registrarAcaoPagamento(server: McpServer, ctx: ToolContext): void {
   if (ctx.ui !== 'nao') {
-    registrarRecurso(server, 'Formulário de pagamento', PAGAMENTO_RESOURCE_URI, HTML);
     registerAppTool(server, 'abrir_formulario_pagamento', {
       title: copyPagamentosDoApp.novo,
       description: DESCRICAO_ABRIR,
@@ -195,7 +193,7 @@ export function registrarAcaoPagamento(server: McpServer, ctx: ToolContext): voi
       const p = preencherPagamentos(args, (await lerPacientesOpcoes(ctx)) ?? []);
       logarChamada('abrir_formulario_pagamento', inicio, true, ctx.sub);
       const avisos = p.avisos.length ? ` Avisos: ${p.avisos.join('; ')}.` : '';
-      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto('pagamento')}${avisos}` }], structuredContent: p };
+      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto('pagamento')}${avisos}` }], structuredContent: p, _meta: metaDoFormulario('payment') };
     });
     registerAppTool(server, 'salvar_pagamentos', {
       description: 'Grava os pagamentos conferidos pela pessoa no formulário. Chamada só pelo formulário de pagamento.',

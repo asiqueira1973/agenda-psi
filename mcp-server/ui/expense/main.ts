@@ -1,20 +1,15 @@
-import {
-  App,
-  applyDocumentTheme,
-  applyHostFonts,
-  applyHostStyleVariables,
-  type McpUiHostContext,
-} from '@modelcontextprotocol/ext-apps';
+import type { App } from '@modelcontextprotocol/ext-apps';
 import { copyDespesaDoApp, erros as errosDoServidor, textosNovosDespesa, textosParaOModelo } from '../../src/rules/messages.js';
 import type { PreenchimentoDaDespesa, RespostaDoSalvar, TipoDespesa } from '../../src/tools/expense/model.js';
 import { textoParaOModelo } from '../../src/tools/expense/validate.js';
+import { criarFormulario } from '../shared/app.js';
 import { lembrar, lerLembranca, storageDaPagina } from '../shared/memoria.js';
 import { errosLocais, estadoInicial, podeSalvar, reduzir, type Acao, type Estado, type NomeDoCampo } from './state.js';
 
 /**
  * Formulário de despesa (8.2), em TypeScript puro, sem React (assunção 24.2).
  *
- * Fluxo: handlers registrados ANTES de `app.connect()` (8.2, passo 3) → o resultado de
+ * Fluxo: a página abre a conexão e repassa os resultados (8.2, passo 3; ui/main.ts) → o resultado de
  * `abrir_formulario_despesa` pré-preenche → `listar_tipos_despesa` carrega as opções →
  * Salvar chama `salvar_despesa` → no sucesso, `updateModelContext` com o resumo e o id
  * (passo 6). O formulário não acessa a rede: tudo passa por `callServerTool` (13.1).
@@ -101,20 +96,13 @@ function desenhar(): void {
 }
 
 // --- Ponte com o host ----------------------------------------------------------------
-const app = new App({ name: 'Agenda Psi — despesa', version: '0.2.0' });
-
-/** Aplica o tema do host (16): claro/escuro, variáveis e fontes. */
-function aplicarTema(ctx: McpUiHostContext | undefined): void {
-  if (!ctx) return;
-  if (ctx.theme) applyDocumentTheme(ctx.theme);
-  if (ctx.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
-  if (ctx.styles?.css?.fonts) applyHostFonts(ctx.styles.css.fonts);
-}
+// A conexão é da página (ui/main.ts); o formulário a assume em `criarFormulario`, mais abaixo.
+let app: App | undefined;
 
 /** Carrega as opções do campo tipo (8.2, passo 3). Falha vira o estado `erro_opcoes`. */
 async function carregarTipos(): Promise<void> {
   try {
-    const r = await app.callServerTool({ name: 'listar_tipos_despesa', arguments: {} });
+    const r = await app!.callServerTool({ name: 'listar_tipos_despesa', arguments: {} });
     const tipos = (r.structuredContent as { tipos?: TipoDespesa[] } | undefined)?.tipos;
     despachar(!r.isError && tipos ? { tipo: 'opcoes_ok', tipos } : { tipo: 'opcoes_erro' });
   } catch {
@@ -122,11 +110,11 @@ async function carregarTipos(): Promise<void> {
   }
 }
 
-// Handlers ANTES do connect (8.2, passo 3): o resultado da ferramenta chega uma vez só.
+// O resultado da ferramenta chega uma vez só: `criarFormulario` repassa o que chegou antes.
 let formularioId: string | undefined;
 const storage = storageDaPagina();
 
-app.ontoolresult = (resultado) => {
+app = criarFormulario('despesa', (resultado) => {
   const dados = resultado.structuredContent as PreenchimentoDaDespesa | undefined;
   if (!dados?.campos) return;
   formularioId = dados.formulario_id;
@@ -134,9 +122,7 @@ app.ontoolresult = (resultado) => {
   // se esta abertura já terminou, mostra o fim de novo, em vez dos campos (memoria.ts).
   const lembranca = formularioId ? lerLembranca(storage, formularioId) : null;
   despachar(lembranca ? { tipo: 'restaurar', lembranca } : { tipo: 'preenchimento', dados });
-};
-app.onhostcontextchanged = aplicarTema;
-app.onteardown = async () => ({});
+}, () => void carregarTipos());
 
 // --- Interação -------------------------------------------------------------------------
 for (const c of CAMPOS) {
@@ -156,8 +142,8 @@ $('cancelar').addEventListener('click', () => {
   despachar({ tipo: 'cancelar' });
   if (estado.fase !== 'cancelado') return;
   if (formularioId) lembrar(storage, formularioId, { fase: 'cancelado' });
-  void app.updateModelContext({ content: [{ type: 'text', text: textosParaOModelo.formularioCancelado }] }).catch(() => undefined);
-  void app.requestTeardown().catch(() => undefined);
+  void app?.updateModelContext({ content: [{ type: 'text', text: textosParaOModelo.formularioCancelado }] }).catch(() => undefined);
+  void app?.requestTeardown().catch(() => undefined);
 });
 
 $('form').addEventListener('submit', async (ev) => {
@@ -172,7 +158,7 @@ $('form').addEventListener('submit', async (ev) => {
   despachar({ tipo: 'salvar_inicio' });
   let resposta: RespostaDoSalvar;
   try {
-    const r = await app.callServerTool({ name: 'salvar_despesa', arguments: { ...estado.campos } });
+    const r = await app!.callServerTool({ name: 'salvar_despesa', arguments: { ...estado.campos } });
     resposta = (r.structuredContent as RespostaDoSalvar | undefined)
       ?? { ok: false, erros: [{ campo: null, mensagem: errosDoServidor.inesperado }] };
   } catch {
@@ -185,13 +171,9 @@ $('form').addEventListener('submit', async (ev) => {
   }
   if (resposta.ok && resposta.ids[0]) {
     // O modelo passa a saber o que foi gravado, sem a pessoa repetir (8.2, passo 6).
-    void app.updateModelContext({ content: [{ type: 'text', text: textoParaOModelo(resposta.resumo, resposta.ids[0]) }] })
+    void app?.updateModelContext({ content: [{ type: 'text', text: textoParaOModelo(resposta.resumo, resposta.ids[0]) }] })
       .catch(() => undefined);
   }
 });
 
 desenhar();
-app.connect().then(() => {
-  aplicarTema(app.getHostContext());
-  void carregarTipos();
-});

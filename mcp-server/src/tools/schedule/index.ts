@@ -7,11 +7,11 @@ import { eventos } from '../../events.js';
 import { logarChamada } from '../../log.js';
 import { mensagensEpico5DoApp, sucessoHorarioDoApp, textosNovosEpico5 } from '../../rules/copy-app.js';
 import { erros } from '../../rules/messages.js';
-import { FORMULARIOS_HTML } from '../../ui/generated.js';
 import { executar, type ResultadoDeLeitura, type ToolContext } from '../context.js';
 import { lerPacientesOpcoes, pacienteParaFormulario, type PacienteDaLinha, type PacienteOpcao } from '../shared/pacientes.js';
 import { fluxoComPrevia, registrarFallback, resposta, type Normalizado } from '../shared/previa.js';
-import { registrarRecurso, uriVersionada } from '../shared/recurso.js';
+import { FORMULARIOS_RESOURCE_URI } from '../shared/recurso.js';
+import { metaDoFormulario } from '../shared/formularios.js';
 import {
   avisoDeConflito,
   diaDoNome,
@@ -32,8 +32,7 @@ import {
  * (pegadinha 7). Sobreposição com outro horário é AVISO, não bloqueio (11.19).
  */
 
-const HTML = FORMULARIOS_HTML.schedule ?? '';
-export const HORARIO_RESOURCE_URI = uriVersionada('horario', HTML);
+export const HORARIO_RESOURCE_URI = FORMULARIOS_RESOURCE_URI;
 
 /** Horário como o modelo descreve, sem paciente (também usado pelo cadastro de paciente). */
 export const horarioDoModeloSchema = z.object({
@@ -223,7 +222,6 @@ async function listarAgenda(ctx: ToolContext): Promise<ResultadoDeLeitura> {
 /** Registra a ação "horário" conforme o cliente (13.4). */
 export function registrarAcaoHorario(server: McpServer, ctx: ToolContext): void {
   if (ctx.ui !== 'nao') {
-    registrarRecurso(server, 'Formulário de horário', HORARIO_RESOURCE_URI, HTML);
     registerAppTool(server, 'abrir_formulario_horario', {
       title: 'Novo agendamento',
       description: DESCRICAO_ABRIR,
@@ -235,7 +233,7 @@ export function registrarAcaoHorario(server: McpServer, ctx: ToolContext): void 
       const p = preencherHorarios(args, pacientes ?? [], agenda ?? []);
       logarChamada('abrir_formulario_horario', inicio, true, ctx.sub);
       const avisos = p.avisos.length ? ` Avisos: ${p.avisos.join('; ')}.` : '';
-      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto('horário')}${avisos}` }], structuredContent: p };
+      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto('horário')}${avisos}` }], structuredContent: p, _meta: metaDoFormulario('schedule') };
     });
     server.registerTool('listar_agenda', {
       description: 'A agenda semanal (paciente, dia e horas), para o aviso de horário que coincide. Usada pelos formulários.',

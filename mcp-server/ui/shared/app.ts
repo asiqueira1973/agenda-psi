@@ -8,21 +8,37 @@ import {
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { normalizar } from '../../src/rules/text.js';
 
+/** A conexão com o host aberta pela página (ui/main.ts) e os resultados que chegaram antes do formulário. */
+type Ponte = { app: App; pendentes: CallToolResult[] };
+let ponte: Ponte | undefined;
+
 /**
- * Bootstrap comum dos formulários do épico 5 (8.2, passo 3; 16):
- * - cria o `App` e registra os handlers ANTES do `connect` (o resultado da ferramenta
- *   chega uma vez só);
- * - aplica o tema do host (claro/escuro, variáveis e fontes);
- * - `onTeardown` responde vazio.
+ * A página única (4.2, divergência na DOCUMENTACAO-TECNICA.md, seção 6) conecta ao host
+ * ANTES de saber qual formulário montar, guardando os resultados que chegarem. Ela entrega
+ * a conexão aqui, e o formulário importado em seguida a usa em `criarFormulario`.
  */
-export function criarFormulario(nome: string, onResultado: (r: CallToolResult) => void, onConectado: (app: App) => void): App {
-  const app = new App({ name: `Agenda Psi — ${nome}`, version: '0.5.0' });
+export function instalarPonte(app: App, pendentes: CallToolResult[]): void {
+  ponte = { app, pendentes };
+}
+
+/**
+ * Bootstrap comum dos formulários (8.2, passo 3; 16), sobre a conexão da página:
+ * - assume os handlers do `App` já conectado;
+ * - repassa os resultados que chegaram antes do formulário existir (o resultado da
+ *   ferramenta chega uma vez só, então nenhum pode se perder);
+ * - aplica o tema do host (claro/escuro, variáveis e fontes);
+ * - `onConectado` e a repetição rodam numa microtarefa, como antes rodavam depois do
+ *   `connect`: o formulário já atribuiu o `app` que `criarFormulario` devolve.
+ */
+export function criarFormulario(_nome: string, onResultado: (r: CallToolResult) => void, onConectado: (app: App) => void): App {
+  if (!ponte) throw new Error('A página não abriu a conexão com o host (ui/main.ts).');
+  const { app, pendentes } = ponte;
   app.ontoolresult = (r) => onResultado(r as CallToolResult);
   app.onhostcontextchanged = aplicarTema;
-  app.onteardown = async () => ({});
-  void app.connect().then(() => {
+  queueMicrotask(() => {
     aplicarTema(app.getHostContext());
     onConectado(app);
+    for (const r of pendentes.splice(0)) onResultado(r);
   });
   return app;
 }

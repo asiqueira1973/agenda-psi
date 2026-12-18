@@ -1,4 +1,5 @@
 import { registerAppTool } from '@modelcontextprotocol/ext-apps/server';
+import { metaDoFormulario } from '../shared/formularios.js';
 import { randomUUID } from 'node:crypto';
 import type { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod';
@@ -110,6 +111,8 @@ export function registrarAbrirFormularioDespesa(server: McpServer, ctx: ToolCont
       return {
         content: [{ type: 'text', text: `${textosParaOModelo.formularioAberto}${avisos}` }],
         structuredContent: preenchimento,
+        // Diz à página única qual formulário montar (shared/formularios.ts).
+        _meta: metaDoFormulario('expense'),
       };
     },
   );

@@ -9,11 +9,11 @@ import { textosNovosEpico5 } from '../../rules/copy-app.js';
 import { hojeEmSaoPaulo } from '../../rules/dates.js';
 import { formatarData } from '../../rules/format.js';
 import { erros } from '../../rules/messages.js';
-import { FORMULARIOS_HTML } from '../../ui/generated.js';
 import type { ToolContext } from '../context.js';
 import { lerPacientesOpcoes, pacienteParaFormulario, type PacienteDaLinha, type PacienteOpcao } from '../shared/pacientes.js';
 import { fluxoComPrevia, registrarFallback, resposta, type Normalizado } from '../shared/previa.js';
-import { registrarRecurso, uriVersionada } from '../shared/recurso.js';
+import { FORMULARIOS_RESOURCE_URI } from '../shared/recurso.js';
+import { metaDoFormulario } from '../shared/formularios.js';
 import {
   PADRAO_SESSAO,
   resumoDaSessao,
@@ -35,8 +35,7 @@ import { copySessoesDoApp, mensagensEpico5DoApp } from '../../rules/copy-app.js'
  * Sessão marcada "Pagou" NÃO cria pagamento (11.18): o formulário oferece o botão.
  */
 
-const HTML = FORMULARIOS_HTML.sessions ?? '';
-export const SESSOES_RESOURCE_URI = uriVersionada('sessoes', HTML);
+export const SESSOES_RESOURCE_URI = FORMULARIOS_RESOURCE_URI;
 
 /** Item como o modelo descreve (espelha `propor_sessoes` do agente; tudo opcional, sem anyOf). */
 const itemDoModelo = z.object({
@@ -225,7 +224,6 @@ export async function registrarSessoes(e: z.infer<typeof entradaFallback>, ctx: 
 /** Registra a ação "sessões" conforme o cliente (13.4, ver tools/index.ts). */
 export function registrarAcaoSessoes(server: McpServer, ctx: ToolContext): void {
   if (ctx.ui !== 'nao') {
-    registrarRecurso(server, 'Formulário de sessões', SESSOES_RESOURCE_URI, HTML);
     registerAppTool(server, 'abrir_formulario_sessoes', {
       title: copySessoesDoApp.nova,
       description: DESCRICAO_ABRIR,
@@ -237,7 +235,7 @@ export function registrarAcaoSessoes(server: McpServer, ctx: ToolContext): void 
       const p = preencherSessoes(args, pacientes);
       logarChamada('abrir_formulario_sessoes', inicio, true, ctx.sub);
       const avisos = p.avisos.length ? ` Avisos: ${p.avisos.join('; ')}.` : '';
-      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto('sessão')}${avisos}` }], structuredContent: p };
+      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto('sessão')}${avisos}` }], structuredContent: p, _meta: metaDoFormulario('sessions') };
     });
     registerAppTool(server, 'salvar_sessoes', {
       description: 'Grava as sessões conferidas pela pessoa no formulário. Chamada só pelo formulário de sessões.',

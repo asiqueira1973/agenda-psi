@@ -4,7 +4,6 @@ import type { ToolContext } from './context.js';
 import { registrarFallbackDespesa } from './expense/fallback.js';
 import { registrarAbrirFormularioDespesa } from './expense/open-form.js';
 import { registrarListarTiposDespesa } from './expense/options.js';
-import { registrarRecursoDespesa } from './expense/resource.js';
 import { registrarSalvarDespesa } from './expense/save.js';
 import { registrarLeituras } from './read/index.js';
 import { registrarAcaoPagamento } from './payment/index.js';
@@ -14,6 +13,7 @@ import { registrarAcaoPaciente } from './patient/index.js';
 import { registrarAcaoHorario } from './schedule/index.js';
 import { registrarAcaoSessoes } from './sessions/index.js';
 import { registrarBuscarPacientesOpcoes } from './shared/pacientes.js';
+import { registrarRecursoDosFormularios } from './shared/recurso.js';
 
 /**
  * Registra as ferramentas e os recursos no `McpServer` do request (13.1). Nenhuma recebe
@@ -32,7 +32,8 @@ export function registrarFerramentas(server: McpServer, ctx: ToolContext): void 
   registrarLeituras(server, ctx);
 
   if (ctx.ui !== 'nao') {
-    registrarRecursoDespesa(server);
+    // Um recurso só para todos os formulários (4.2; DOCUMENTACAO-TECNICA.md, seção 6).
+    registrarRecursoDosFormularios(server);
     registrarAbrirFormularioDespesa(server, ctx);
     registrarListarTiposDespesa(server, ctx);
     registrarSalvarDespesa(server, ctx);

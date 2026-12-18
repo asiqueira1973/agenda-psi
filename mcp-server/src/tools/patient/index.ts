@@ -9,10 +9,10 @@ import { textosNovosEpico5 } from '../../rules/copy-app.js';
 import { formatarDinheiro } from '../../rules/format.js';
 import { validarValorEmReais } from '../../rules/money.js';
 import { erros } from '../../rules/messages.js';
-import { FORMULARIOS_HTML } from '../../ui/generated.js';
 import type { ToolContext } from '../context.js';
 import { fluxoComPrevia, registrarFallback, resposta, type Normalizado } from '../shared/previa.js';
-import { registrarRecurso, uriVersionada } from '../shared/recurso.js';
+import { FORMULARIOS_RESOURCE_URI } from '../shared/recurso.js';
+import { metaDoFormulario } from '../shared/formularios.js';
 import { horarioDoModelo, horarioDoModeloSchema, inserirHorario, lerAgenda } from '../schedule/index.js';
 import { avisoDeConflito, resumoDoHorario, validarHorario, type HorarioDaAgenda } from '../schedule/model.js';
 import {
@@ -34,8 +34,7 @@ import {
  * em que "tentar de novo" duplicaria o paciente (plans/epico-5.md).
  */
 
-const HTML = FORMULARIOS_HTML.patient ?? '';
-export const PACIENTE_RESOURCE_URI = uriVersionada('paciente', HTML);
+export const PACIENTE_RESOURCE_URI = FORMULARIOS_RESOURCE_URI;
 
 /** Entrada do modelo: espelha `propor_paciente` do agente, tudo opcional, sem `anyOf`. */
 export const entradaAbrir = z.object({
@@ -202,7 +201,6 @@ export async function registrarPaciente(e: z.infer<typeof entradaFallback>, ctx:
 /** Registra a ação "paciente" conforme o cliente (13.4). */
 export function registrarAcaoPaciente(server: McpServer, ctx: ToolContext): void {
   if (ctx.ui !== 'nao') {
-    registrarRecurso(server, 'Formulário de paciente', PACIENTE_RESOURCE_URI, HTML);
     registerAppTool(server, 'abrir_formulario_paciente', {
       title: 'Novo paciente',
       description: DESCRICAO_ABRIR,
@@ -213,7 +211,7 @@ export function registrarAcaoPaciente(server: McpServer, ctx: ToolContext): void
       const p = preencherPaciente(args, (await lerAgenda(ctx)) ?? []);
       logarChamada('abrir_formulario_paciente', inicio, true, ctx.sub);
       const avisos = p.avisos.length ? ` Avisos: ${p.avisos.join('; ')}.` : '';
-      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto('paciente')}${avisos}` }], structuredContent: p };
+      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto('paciente')}${avisos}` }], structuredContent: p, _meta: metaDoFormulario('patient') };
     });
     registerAppTool(server, 'salvar_paciente', {
       description: 'Grava o cadastro conferido pela pessoa no formulário. Chamada só pelo formulário de paciente.',

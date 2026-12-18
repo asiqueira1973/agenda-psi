@@ -125,8 +125,9 @@ mcp-server/                      # TUDO do servidor mora aqui
     mcp.ts                       # Vercel Function: só exporta o handler (casca fina)
     oauth-protected-resource.ts  # metadata RFC 9728 (6.2)
   ui/
-    shared/                      # bootstrap do App, tema do host, componentes de campo
-    expense/ sessions/ ...       # um formulário por ação → dist/<acao>.html
+    index.html  main.ts          # página única: escolhe o formulário pela ferramenta → dist/index.html (17)
+    shared/                      # ponte com o App, tema do host, componentes de campo
+    expense/ sessions/ ...       # marcação e código de cada formulário, montados pela página
   site/                          # páginas estáticas do domínio (6.3)
     index.html                   # "/" : destino dos e-mails de confirmação (6.3)
     oauth/consent/               # página de login e consentimento do OAuth
@@ -552,7 +553,7 @@ Não se aplica.
 | Latência de `tools/call` de leitura | p95 < 1,5 s (servidor + banco) |
 | Latência de `salvar_*` | p95 < 2 s |
 | CPU por request | < 500 ms |
-| Tamanho de cada HTML de formulário | < 300 KB (era 150 KB; só o `App` do ext-apps 2.0.4 ocupa 234 KB, 60 KB em gzip. Alterado por decisão do Alexandre em 15/11/2026, épico 2) |
+| Tamanho do HTML dos formulários | < 1,5 MB para a página única com todos os formulários, com código legível (alterado em 18/12/2026, para o diretório do Claude: recursos abaixo de 2 MB somados e sem código embaralhado; ver DOCUMENTACAO-TECNICA.md 7.6, item 13). Antes: < 300 KB por formulário (15/11/2026) e < 150 KB (original) |
 | Acessibilidade | `label` em todo campo, foco visível, navegação por teclado, erro ligado ao campo por `aria-describedby` |
 | Idioma | pt-BR |
 | Clientes | Claude web e desktop (conector personalizado), ChatGPT (modo desenvolvedor), MCP Inspector e basic-host |
