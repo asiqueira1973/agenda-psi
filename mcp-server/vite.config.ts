@@ -31,9 +31,30 @@ function soOCorpoDosFormularios(): Plugin {
   };
 }
 
+/**
+ * O que a revisão do diretório lê na página não pode parecer pagamento dentro do chat
+ * (DOCUMENTACAO-TECNICA.md 7.6, item 16):
+ * - o zod traz, entre os nomes de formato das mensagens de erro, `credit_card: "credit card
+ *   number"`; a página não valida cartão nenhum, então a entrada sai;
+ * - o bundler marca o início de cada módulo com `// caminho/do/arquivo.ts`; os caminhos
+ *   (como src/tools/payment/model.ts) não servem para nada na página e saem também.
+ */
+function semTextoDePagamento(): Plugin {
+  return {
+    name: 'agenda-psi-sem-texto-de-pagamento',
+    transform(code, id) {
+      if (!/zod[\\/].*locales[\\/]en\.(js|mjs|cjs|ts)$/.test(id)) return null;
+      return code.replace(/\s*credit_card:\s*"credit card number",?/, '');
+    },
+    renderChunk(code) {
+      return code.replace(/^[ \t]*\/\/ (?:src|ui|node_modules|\.\.)\/[^\n]*\n/gm, '');
+    },
+  };
+}
+
 export default defineConfig({
   root: 'ui',
-  plugins: [soOCorpoDosFormularios(), viteSingleFile()],
+  plugins: [soOCorpoDosFormularios(), semTextoDePagamento(), viteSingleFile()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,

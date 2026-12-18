@@ -193,7 +193,7 @@ export function registrarAcaoPagamento(server: McpServer, ctx: ToolContext): voi
       const p = preencherPagamentos(args, (await lerPacientesOpcoes(ctx)) ?? []);
       logarChamada('abrir_formulario_pagamento', inicio, true, ctx.sub);
       const avisos = p.avisos.length ? ` Avisos: ${p.avisos.join('; ')}.` : '';
-      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto('pagamento')}${avisos}` }], structuredContent: p, _meta: metaDoFormulario('payment') };
+      return { content: [{ type: 'text', text: `${textosNovosEpico5.formularioAberto('pagamento')}${avisos}` }], structuredContent: p, _meta: metaDoFormulario('receipt') };
     });
     registerAppTool(server, 'salvar_pagamentos', {
       description: 'Grava os pagamentos conferidos pela pessoa no formulário. Chamada só pelo formulário de pagamento.',

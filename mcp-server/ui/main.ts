@@ -5,7 +5,7 @@ import { aplicarTema, instalarPonte } from './shared/app.js';
 import marcacaoDespesa from './expense/index.html?raw';
 import marcacaoFeedback from './feedback/index.html?raw';
 import marcacaoPaciente from './patient/index.html?raw';
-import marcacaoPagamento from './payment/index.html?raw';
+import marcacaoRecebimento from './receipt/index.html?raw';
 import marcacaoRegistro from './record/index.html?raw';
 import marcacaoHorario from './schedule/index.html?raw';
 import marcacaoSessoes from './sessions/index.html?raw';
@@ -28,7 +28,7 @@ const FORMULARIOS: Record<Formulario, { marcacao: string; carregar: () => Promis
   expense: { marcacao: marcacaoDespesa, carregar: () => import('./expense/main.js') },
   feedback: { marcacao: marcacaoFeedback, carregar: () => import('./feedback/main.js') },
   patient: { marcacao: marcacaoPaciente, carregar: () => import('./patient/main.js') },
-  payment: { marcacao: marcacaoPagamento, carregar: () => import('./payment/main.js') },
+  receipt: { marcacao: marcacaoRecebimento, carregar: () => import('./receipt/main.js') },
   record: { marcacao: marcacaoRegistro, carregar: () => import('./record/main.js') },
   schedule: { marcacao: marcacaoHorario, carregar: () => import('./schedule/main.js') },
   sessions: { marcacao: marcacaoSessoes, carregar: () => import('./sessions/main.js') },

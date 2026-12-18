@@ -90,6 +90,10 @@ describe('página única dos formulários (4.2, divergência de 18/12/2026)', ()
   it('abaixo dos limites do diretório (2048 KB) e com o teto da seção 17 (1,5 MB)', () => {
     expect(Buffer.byteLength(FORMULARIOS_HTML)).toBeLessThan(1536 * 1024);
   });
+  it('nada que pareça pagamento ou cartão no código da página (7.6, item 16)', () => {
+    expect(FORMULARIOS_HTML).not.toMatch(/payment|credit|\bcard|checkout|stripe|\bcvv\b/i);
+    expect(FORMULARIOS_HTML).not.toMatch(/^\s*\/\/ (?:src|ui|node_modules)\//m);
+  });
   it('código legível: nenhuma linha gigante de código minificado', () => {
     const maior = Math.max(...FORMULARIOS_HTML.split('\n').map((l) => l.length));
     expect(maior).toBeLessThan(20_000);
@@ -97,8 +101,8 @@ describe('página única dos formulários (4.2, divergência de 18/12/2026)', ()
   it('cada ferramenta abre o formulário certo', () => {
     expect(formularioDaFerramenta('abrir_formulario_despesa')).toBe('expense');
     expect(formularioDaFerramenta('abrir_formulario_sessoes')).toBe('sessions');
-    expect(formularioDaFerramenta('abrir_formulario_pagamento')).toBe('payment');
-    expect(formularioDaFerramenta('salvar_pagamentos')).toBe('payment');
+    expect(formularioDaFerramenta('abrir_formulario_pagamento')).toBe('receipt');
+    expect(formularioDaFerramenta('salvar_pagamentos')).toBe('receipt');
     expect(formularioDaFerramenta('abrir_formulario_paciente')).toBe('patient');
     expect(formularioDaFerramenta('abrir_formulario_horario')).toBe('schedule');
     expect(formularioDaFerramenta('abrir_formulario_feedback')).toBe('feedback');

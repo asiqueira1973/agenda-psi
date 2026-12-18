@@ -9,7 +9,9 @@
  */
 
 /** Os formulários da página, pelo nome da pasta em ui/. */
-export type Formulario = 'expense' | 'sessions' | 'payment' | 'patient' | 'schedule' | 'feedback' | 'record';
+export type Formulario = 'expense' | 'sessions' | 'receipt' | 'patient' | 'schedule' | 'feedback' | 'record';
+// O registro de pagamento recebido é `receipt` (recebimento): a página não leva a palavra
+// "payment", que a revisão do diretório associa a cobrança dentro do chat (7.6, item 16).
 
 /** Chave do `_meta` do resultado das ferramentas que diz qual formulário montar. */
 export const CHAVE_DO_FORMULARIO = 'agenda-psi/formulario';
@@ -18,8 +20,8 @@ export const CHAVE_DO_FORMULARIO = 'agenda-psi/formulario';
 const POR_SUFIXO: Record<string, Formulario> = {
   despesa: 'expense',
   sessoes: 'sessions',
-  pagamento: 'payment',
-  pagamentos: 'payment',
+  pagamento: 'receipt',
+  pagamentos: 'receipt',
   paciente: 'patient',
   horario: 'schedule',
   horarios: 'schedule',
@@ -44,7 +46,7 @@ export function formularioDaFerramenta(nome: string | undefined): Formulario | n
 /** O formulário marcado no `_meta` de um resultado de ferramenta, se houver um válido. */
 export function formularioDoResultado(resultado: { _meta?: Record<string, unknown> } | undefined): Formulario | null {
   const f = resultado?._meta?.[CHAVE_DO_FORMULARIO];
-  const validos: Formulario[] = ['expense', 'sessions', 'payment', 'patient', 'schedule', 'feedback', 'record'];
+  const validos: Formulario[] = ['expense', 'sessions', 'receipt', 'patient', 'schedule', 'feedback', 'record'];
   return typeof f === 'string' && (validos as string[]).includes(f) ? (f as Formulario) : null;
 }
 
