@@ -176,11 +176,11 @@ const DESCRICAO_ABRIR =
   'Abre o formulário para adicionar UM OU MAIS horários fixos na agenda semanal de pacientes JÁ cadastrados, já preenchido com o que a pessoa disse. Use para "põe a Laura toda quarta às 10h". Paciente novo usa abrir_formulario_paciente. Não grava nada: a pessoa confere e clica em Salvar. Horário que coincide com outro aparece como aviso.';
 
 const DESCRICAO_FALLBACK =
-  'Adiciona UM OU MAIS horários fixos em duas chamadas, para clientes sem formulário. Na primeira (sem confirmar), devolve a prévia, os avisos de horário que coincide com outro, as pendências e um token_previa; nada é gravado. Mostre a prévia e os avisos à pessoa. Nunca envie confirmar=true sem ela concordar.';
+  'Adiciona UM OU MAIS horários fixos em duas chamadas, para clientes sem formulário. Sem confirmar, devolve a prévia, os avisos de horário que coincide com outro, as pendências e um token_previa; nada é gravado. Com confirmar=true e o token_previa, grava o que estava na prévia; se os dados mudarem, o token deixa de valer.';
 
 const entradaFallback = z.object({
   itens: z.array(itemDoModelo.extend({ paciente_id: z.string().optional().describe('Id do paciente, quando a pessoa já escolheu entre as pendências.') })).describe('Um item por horário.'),
-  confirmar: z.boolean().optional().describe('true só na segunda chamada, depois de a pessoa concordar com a prévia.'),
+  confirmar: z.boolean().optional().describe('true grava. Exige o token_previa devolvido pela chamada sem confirmar, com os mesmos dados.'),
   token_previa: z.string().optional().describe('O token_previa devolvido pela primeira chamada.'),
 });
 

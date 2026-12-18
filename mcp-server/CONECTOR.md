@@ -11,7 +11,8 @@ Agenda Psi is a scheduling and cost-management app for independent psychologists
 
 ## How it works
 - **Reads** answer right away: today's or this week's schedule, who has pending payments, how much was received in a month or period, a patient's financial history, expenses by type.
-- **Every write opens a form** inside the conversation (in clients that support MCP Apps, such as Claude), pre-filled with what you said. Clients without forms get a preview first and save only after you confirm it in the chat. Nothing is saved until you review it and click **Salvar** (Save). Deletions need a second click, **Excluir definitivamente** (Delete permanently).
+- **In Claude, every write opens a form** inside the conversation, pre-filled with what you said, and nothing is saved until you click **Salvar** (Save). Deletions need a second click, **Excluir definitivamente** (Delete permanently).
+- **Assistants that declare they cannot show forms** use a two-step path instead: the first call returns a preview and saves nothing; the assistant then confirms the same data in a second call, and that call saves it.
 - **Clinical notes are never read or sent** by the connector.
 
 ## Try it in 10 minutes (prompts are in Portuguese, as the app is)
@@ -39,7 +40,7 @@ O Agenda Psi é um app de gestão de agenda e custos para psicólogos e psicanal
 
 - **Endereço:** `https://app.agendapsi.app.br/mcp`.
 - **Como conectar:** no Claude, Configurações → Conectores → Adicionar conector personalizado. No ChatGPT, modo desenvolvedor. Depois, entre com o seu e-mail e senha do Agenda Psi e clique em Permitir.
-- **Registros:** consultas respondem na hora. Todo registro abre um formulário já preenchido (em clientes com MCP Apps, como o Claude), e nada é gravado antes de você clicar em Salvar. Sem formulário, aparece uma prévia, e só grava quando você confirmar. Exclusões pedem a confirmação "Excluir definitivamente".
+- **Registros:** consultas respondem na hora. No Claude, todo registro abre um formulário já preenchido, e nada é gravado antes de você clicar em Salvar. Exclusões pedem a confirmação "Excluir definitivamente". Em assistentes que avisam não mostrar formulários, a gravação tem duas etapas: primeiro uma prévia, sem gravar nada; depois o assistente confirma os mesmos dados, e aí grava.
 - **Observações dos pacientes:** o conector nunca as lê nem as envia.
 - **Exemplos:** as frases da tabela acima.
 - **Privacidade e suporte:** os links acima.

@@ -3,7 +3,7 @@
 Conector que deixa o psicólogo consultar e registrar no Agenda Psi pelo Claude ou pelo ChatGPT. Ele é o mesmo banco do app, com a mesma RLS e o mesmo login. O spec é [`spec.md`](spec.md), e a seção "Servidor MCP" do [`DOCUMENTACAO-TECNICA.md`](../DOCUMENTACAO-TECNICA.md) explica tabelas, policies e a lógica de cada ferramenta.
 
 - **Endereço do conector:** `https://app.agendapsi.app.br/mcp`
-- **Como funciona:** toda gravação abre um **formulário** dentro da conversa (MCP Apps), já preenchido com o que a pessoa disse. Nada é gravado sem o clique em Salvar. Clientes sem formulário usam o caminho `registrar_*`: prévia, depois confirmação com `token_previa`.
+- **Como funciona:** toda gravação abre um **formulário** dentro da conversa (MCP Apps), já preenchido com o que a pessoa disse. Nada é gravado sem o clique em Salvar. Só clientes que anunciam capacidades **sem** MCP Apps recebem o caminho `registrar_*`: prévia, depois confirmação do assistente com `token_previa`. Cliente que não anuncia nada recebe só o formulário.
 - **Privacidade:** ao conectar, nomes de pacientes, telefones, datas, valores e a agenda passam a trafegar pelo provedor do assistente (Anthropic ou OpenAI). **Observações clínicas nunca saem** (P5): o servidor não lê essa coluna em nenhuma ferramenta.
 
 ## Rodar localmente

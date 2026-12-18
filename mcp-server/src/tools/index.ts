@@ -22,8 +22,9 @@ import { registrarRecursoDosFormularios } from './shared/recurso.js';
  * Formulário × fallback (13.4), pelo que o cliente anunciou neste request:
  * - `sim` (tem MCP Apps): só o formulário;
  * - `nao`: só o fallback com prévia;
- * - `desconhecido` (cliente de 2025, que não repete as capacidades): os dois, para a
- *   pessoa nunca ficar sem caminho. Registrado em plans/epico-2.md.
+ * - `desconhecido` (cliente de 2025, que não repete as capacidades): só o formulário.
+ *   Até 18/12/2026 eram os dois; o diretório do Claude reprovou a promessa "nada é
+ *   gravado sem o clique em Salvar" com o fallback à vista (DOCUMENTACAO-TECNICA.md 7.6, item 14).
  */
 export function registrarFerramentas(server: McpServer, ctx: ToolContext): void {
   // Toda ferramenta sai com título e dica de leitura/escrita (requisito do diretório).

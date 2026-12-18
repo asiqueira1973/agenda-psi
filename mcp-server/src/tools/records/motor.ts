@@ -149,7 +149,7 @@ export async function registrarRegistro<R>(def: DefDeRegistro<R>, e: Args, ctx: 
     const p = dito ? null : pacienteParaFormulario(e.paciente as string | undefined, pacientes);
     pacienteId = dito || p?.linha.paciente_id || null;
     if (!pacienteId) {
-      pendencias.push({ aviso: p?.aviso ?? 'Diga o paciente', opcoes: p?.linha.candidatos.length ? p.linha.candidatos : pacientes.map((x) => ({ id: x.id, nome: x.nome })) });
+      pendencias.push({ aviso: p?.aviso ?? 'Paciente não informado', opcoes: p?.linha.candidatos.length ? p.linha.candidatos : pacientes.map((x) => ({ id: x.id, nome: x.nome })) });
       return resposta({ ok: false, pendencias }, textosParaOModelo.nadaGravadoComPendencias, true);
     }
   }
@@ -160,7 +160,7 @@ export async function registrarRegistro<R>(def: DefDeRegistro<R>, e: Args, ctx: 
   const { lista, escolhido } = pedido ? { lista: [pedido], escolhido: pedido } : escolher(def, e, todos);
   if (!escolhido) {
     pendencias.push({ aviso: 'Escolha o registro (registro_id)', opcoes: lista.map((r) => ({ id: def.id(r), nome: def.rotulo(r) })) });
-    return resposta({ ok: false, pendencias }, 'Nada foi gravado. Mostre os registros à pessoa, pergunte qual é e chame de novo com registro_id, sem confirmar.', true);
+    return resposta({ ok: false, pendencias }, 'Nada foi gravado. Há mais de um registro possível; o escolhido vai em registro_id, sem confirmar.', true);
   }
   const c = candidato(def, escolhido, e, extra);
   let n: Normalizado<{ id: string; valores: Valores }>;
@@ -188,7 +188,7 @@ const entradaSalvar = z.object({
 const camposDoFallback = {
   paciente_id: z.string().optional().describe('Id do paciente, quando a pessoa já escolheu entre as pendências.'),
   registro_id: z.string().optional().describe('Id do registro, quando a pessoa já escolheu entre as pendências.'),
-  confirmar: z.boolean().optional().describe('true só na segunda chamada, depois de a pessoa concordar com a prévia.'),
+  confirmar: z.boolean().optional().describe('true grava. Exige o token_previa devolvido pela chamada sem confirmar, com os mesmos dados.'),
   token_previa: z.string().optional().describe('O token_previa devolvido pela primeira chamada.'),
 };
 
@@ -228,7 +228,8 @@ export function registrarAcaoDeRegistro<R>(server: McpServer, ctx: ToolContext, 
       return { content: [{ type: 'text', text: texto }], structuredContent: r };
     });
   }
-  if (ctx.ui === 'sim') return;
+  // Fallback só para quem declara não ter MCP Apps (13.4; shared/previa.ts).
+  if (ctx.ui !== 'nao') return;
   const entrada = def.entrada.extend(camposDoFallback);
   server.registerTool(`registrar_${def.acao}`, { description: def.descricaoFallback, inputSchema: entrada, annotations: anotacoes(def), _meta: { ui: { visibility: ['model'] } } }, async (args: unknown) => {
     const inicio = performance.now();

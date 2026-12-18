@@ -20,7 +20,7 @@ export const descricoes = {
   agenda_do_dia:
     'Os horários fixos da agenda semanal num dia: hora de início, hora de fim e paciente, em ordem. A agenda é uma semana-padrão que se repete; não diz se a sessão aconteceu. Use para "qual é a minha agenda de hoje?", "quem eu atendo amanhã?" ou "o que tenho na quinta?".',
   agenda_da_semana:
-    'Todos os horários fixos da agenda semanal na semana (segunda a domingo) que contém a data dada, com a data de cada dia. Use para "qual a minha agenda essa semana?" ou "e semana que vem?". Prefira esta a chamar agenda_do_dia sete vezes.',
+    'Todos os horários fixos da agenda semanal na semana (segunda a domingo) que contém a data dada, com a data de cada dia. Use para "qual a minha agenda essa semana?" ou "e semana que vem?".',
   listar_pendencias:
     'Lista os pacientes com pagamentos pendentes ou vencidos, com quantidade, total pendente e o vencimento mais antigo, e também os pacientes com sessões marcadas como "não pagou". Use para "quem não pagou?" ou "quem está me devendo?".',
 } as const;

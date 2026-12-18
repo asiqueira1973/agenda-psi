@@ -58,8 +58,10 @@ export async function fluxoComPrevia<D>(
 }
 
 /**
- * Registra um `registrar_*` (visível ao modelo) SÓ quando o cliente não mostra MCP Apps,
- * ou não diz se mostra (13.4; ver tools/index.ts). Loga sem PII (18).
+ * Registra um `registrar_*` (visível ao modelo) SÓ quando o cliente declara que não mostra
+ * MCP Apps (13.4; ver tools/index.ts). Cliente que não diz recebe só o formulário: a
+ * promessa "nada é gravado sem o clique em Salvar" vale para ele (diretório do Claude,
+ * 18/12/2026; DOCUMENTACAO-TECNICA.md 7.6, item 14). Loga sem PII (18).
  */
 export function registrarFallback<S extends z.ZodObject>(
   server: McpServer,
@@ -69,7 +71,7 @@ export function registrarFallback<S extends z.ZodObject>(
   entrada: S,
   executar: (args: z.infer<S>, ctx: ToolContext) => Promise<CallToolResult>,
 ): void {
-  if (ctx.ui === 'sim') return;
+  if (ctx.ui !== 'nao') return;
   // O SDK não infere o tipo de um schema genérico; a validação em tempo de execução é a do zod.
   const schema = entrada as unknown as z.ZodObject<z.ZodRawShape>;
   server.registerTool(nome, { description: descricao, inputSchema: schema, _meta: { ui: { visibility: ['model'] } } }, async (args: unknown) => {

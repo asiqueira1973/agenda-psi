@@ -518,14 +518,14 @@ Na v1, a lógica é **portada** para `mcp-server/src/tools/read/`, com teste. Ex
 Saída de todo `salvar_*`: `{ ok: true, ids: string[], resumo: string }` ou o erro da seção 12.
 
 ### 13.4 Fallback com prévia (clientes sem MCP Apps)
-- **Só é registrado** quando o cliente **não** anuncia a extensão MCP Apps nas capabilities do request. Premissa a validar: a forma exata de ler isso no SDK v2 stateless; o ext-apps tem um helper de capacidade de UI.
+- **Só é registrado** quando o cliente anuncia capacidades **sem** a extensão MCP Apps. Cliente que não anuncia nada recebe só o formulário (alterado em 18/12/2026; DOCUMENTACAO-TECNICA.md 7.6, item 14).
 - **Chamada 1** (`confirmar` ausente ou false): valida como o `salvar_*`, resolve paciente e tipo e devolve:
   - `previa`: dados normalizados, com rótulos em português;
   - `pendencias`: ambiguidades a resolver;
   - `token_previa`: HMAC-SHA256 (segredo `MCP_PREVIEW_SECRET`) de `sub + acao + JSON canônico dos dados normalizados + exp`, com `exp` em 10 min.
-- **Chamada 2** (`confirmar: true` + `token_previa` + os mesmos dados): recalcula o HMAC. Se bater e não tiver vencido, grava. Se divergir, devolve "Os dados mudaram desde a prévia. Mostre a nova prévia à pessoa."
+- **Chamada 2** (`confirmar: true` + `token_previa` + os mesmos dados): recalcula o HMAC. Se bater e não tiver vencido, grava. Se divergir, devolve "Os dados mudaram desde a prévia. Nada foi gravado; esta é a nova prévia."
 - Com `pendencias` não vazio, a chamada 2 é recusada.
-- A descrição da ferramenta instrui: "Nunca envie confirmar=true sem mostrar a prévia à pessoa e ela concordar."
+- A descrição da ferramenta só descreve as duas chamadas, sem instruir o modelo (requisito do diretório do Claude; alterado em 18/12/2026).
 
 ---
 

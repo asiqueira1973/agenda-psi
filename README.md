@@ -20,7 +20,7 @@ Dá para usar de três jeitos, com os mesmos dados:
 
 - **Nas telas do app**, no iPhone e no Android.
 - **Conversando com o agente, no celular.** É só escrever "atendi a Fernanda hoje e ela pagou" ou "quem ainda não me pagou?". O agente responde na hora as consultas e prepara os registros num cartão, que só é gravado depois que você confere e confirma.
-- **Sem abrir o app, pelo Claude, pelo ChatGPT ou por outro assistente compatível com MCP.** O servidor MCP do Agenda Psi conecta a sua conta ao assistente com login OAuth. As perguntas são respondidas na conversa, e toda gravação abre um formulário dentro do chat, que só grava quando você clica em **Salvar**.
+- **Sem abrir o app, pelo Claude, pelo ChatGPT ou por outro assistente compatível com MCP.** O servidor MCP do Agenda Psi conecta a sua conta ao assistente com login OAuth. As perguntas são respondidas na conversa. No Claude, toda gravação abre um formulário dentro do chat, que só grava quando você clica em **Salvar**.
 
 É um produto da [Dab Lab](https://www.dablab.com.br/).
 
@@ -46,7 +46,7 @@ Pergunte em português, como no app. As consultas respondem na hora:
   <img src="docs/images/claude-pendencias.png" width="48%" alt="A continuação da resposta: os horários até sábado, o aviso de horários sobrepostos na sexta e o único paciente com sessão marcada como 'não pagou'">
 </p>
 
-Para gravar, o assistente abre um formulário na conversa, já preenchido com o que você disse. Nada é gravado até você clicar em **Salvar**, e excluir pede um segundo clique. Nos clientes sem formulários, o assistente mostra uma prévia e só grava depois da sua confirmação.
+Para gravar, o assistente abre um formulário na conversa, já preenchido com o que você disse. Nada é gravado até você clicar em **Salvar**, e excluir pede um segundo clique. Nos assistentes que avisam não mostrar formulários, a gravação tem duas etapas: primeiro uma prévia, sem gravar nada; depois o assistente confirma os mesmos dados, e aí grava.
 
 <p align="center">
   <img src="docs/images/claude-formulario-sessoes.png" width="45%" alt="Formulário de sessões dentro do Claude: duas sessões de 16/11/2026, com paciente, data, duração, pagamento e modalidade, e os botões Cancelar e Salvar">

@@ -12,8 +12,10 @@ const agente = readFileSync(new URL('../../../supabase/functions/agente/ferramen
 describe('descrições iguais às do agente (13.2)', () => {
   for (const [nome, d] of Object.entries(descricoes)) {
     it(nome, () => {
-      // Única exceção (P5): buscar_paciente não cita "observações".
-      const esperado = nome === 'buscar_paciente' ? d.replace('telefone, e-mail', 'telefone, e-mail, observações') : d;
+      // Exceções: buscar_paciente não cita "observações" (P5); agenda_da_semana não manda
+      // preferir uma ferramenta a outra (diretório do Claude, 18/12/2026; 7.6, item 14).
+      const esperado = nome === 'buscar_paciente' ? d.replace('telefone, e-mail', 'telefone, e-mail, observações')
+        : nome === 'agenda_da_semana' ? `${d} Prefira esta a chamar agenda_do_dia sete vezes.` : d;
       expect(agente).toContain(`'${esperado}'`);
       if (nome === 'buscar_paciente') expect(d).not.toContain('observações');
     });

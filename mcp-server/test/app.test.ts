@@ -120,13 +120,25 @@ describe('tools/list conforme o cliente (13.1 e 13.4)', () => {
     expect(t.registrar_despesa?._meta?.ui?.visibility).toEqual(['model']);
   });
 
-  it('cliente de 2025, que não repete as capacidades: os dois caminhos', async () => {
+  it('cliente de 2025, que não repete as capacidades: só o formulário (18/12/2026)', async () => {
+    // Sem o fallback, nada é gravado sem o clique em Salvar (promessa da ficha do diretório).
     const t = await listar();
-    expect(Object.keys(t).sort()).toEqual(ordenar([...LEITURAS, ...FORM_MODELO, ...FORM_APP, ...FALLBACKS]));
+    expect(Object.keys(t).sort()).toEqual(ordenar([...LEITURAS, ...FORM_MODELO, ...FORM_APP]));
+  });
+
+  it('nenhuma descrição dá instrução ao modelo (requisito do diretório)', async () => {
+    for (const caps of [undefined, COM_UI, { extensions: {} }]) {
+      const t = await listar(caps);
+      for (const [nome, f] of Object.entries(t)) {
+        const textos = [(f as { description?: string }).description ?? '', JSON.stringify((f as { inputSchema?: unknown }).inputSchema ?? {})];
+        for (const x of textos) expect(x, nome).not.toMatch(/Mostre|[Pp]ergunte|Nunca envie|[Pp]refira|[Cc]hame de novo|diga isso|peça o que/);
+      }
+    }
   });
 
   it('toda ferramenta tem título e dica de leitura ou escrita (13.1, requisito do diretório)', async () => {
-    const t = await listar();
+    // Os dois conjuntos: com formulário (cliente que não diz) e com o fallback.
+    const t = { ...(await listar()), ...(await listar({ extensions: {} })) };
     for (const [nome, f] of Object.entries(t)) {
       const a = (f as { title?: string; annotations?: { title?: string; readOnlyHint?: boolean; destructiveHint?: boolean } });
       expect(a.title, nome).toBeTruthy();

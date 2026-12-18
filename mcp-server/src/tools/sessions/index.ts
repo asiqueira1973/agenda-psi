@@ -179,11 +179,11 @@ const DESCRICAO_ABRIR =
   'Abre o formulário para registrar UMA OU MAIS sessões realizadas (atendimentos que aconteceram), já preenchido com o que a pessoa disse. Use para "atendi a Beatriz hoje", "segunda passada atendi Caio e Helena". Não grava nada: a pessoa confere e clica em Salvar. Se ela fechar sem salvar, nada foi registrado. Uma sessão marcada como paga NÃO cria pagamento.';
 
 const DESCRICAO_FALLBACK =
-  'Registra UMA OU MAIS sessões realizadas em duas chamadas, para clientes sem formulário. Na primeira (sem confirmar), devolve a prévia, as pendências e um token_previa; nada é gravado. Mostre a prévia à pessoa. Se houver pendência (paciente ambíguo ou não encontrado), pergunte e chame de novo com paciente_id. Nunca envie confirmar=true sem mostrar a prévia à pessoa e ela concordar. Uma sessão paga NÃO cria pagamento.';
+  'Registra UMA OU MAIS sessões realizadas em duas chamadas, para clientes sem formulário. Sem confirmar, devolve a prévia, as pendências (paciente ambíguo ou não encontrado, resolvido com paciente_id) e um token_previa; nada é gravado. Com confirmar=true e o token_previa, grava o que estava na prévia; se os dados mudarem, o token deixa de valer. Uma sessão paga não cria pagamento.';
 
 const entradaFallback = z.object({
   itens: z.array(itemDoModelo.extend({ paciente_id: z.string().optional().describe('Id do paciente, quando a pessoa já escolheu entre as pendências.') })).describe('Uma entrada por sessão.'),
-  confirmar: z.boolean().optional().describe('true só na segunda chamada, depois de a pessoa concordar com a prévia.'),
+  confirmar: z.boolean().optional().describe('true grava. Exige o token_previa devolvido pela chamada sem confirmar, com os mesmos dados.'),
   token_previa: z.string().optional().describe('O token_previa devolvido pela primeira chamada.'),
 });
 

@@ -66,10 +66,10 @@ export const erros = {
   contaDemoNaoExclui: 'Esta conta de demonstração não permite excluir registros.',
   inesperado: 'Não foi possível salvar agora. Tente de novo.',
   nadaMudou: 'Nada mudou no registro',
-  dadosMudaram: 'Os dados mudaram desde a prévia. Mostre a nova prévia à pessoa.',
+  dadosMudaram: 'Os dados mudaram desde a prévia. Nada foi gravado; esta é a nova prévia.',
   // Os dois abaixo são lidos pelo MODELO no fallback (13.4), não pela pessoa; o spec
   // não traz texto para token vencido/adulterado nem para pendência aberta.
-  tokenInvalido: 'A prévia venceu ou não confere. Chame a ferramenta de novo, sem confirmar, para gerar outra prévia.',
+  tokenInvalido: 'A prévia venceu ou não confere. Nada foi gravado; uma chamada sem confirmar gera outra prévia.',
   pendenciasAbertas: 'Há escolhas pendentes na prévia. Resolva com a pessoa antes de confirmar.',
 } as const;
 
@@ -86,8 +86,8 @@ export const textosParaOModelo = {
   // ferramenta que diz ao Claude como se comportar; o texto agora só descreve o estado.
   formularioAberto: 'Formulário de despesa aberto para a pessoa conferir. Nada foi gravado: só grava quando ela clicar em Salvar, e o formulário avisa quando isso acontecer.',
   formularioCancelado: 'A pessoa cancelou o formulário de despesa. Nada foi gravado.',
-  previaPronta: 'Prévia pronta. Nada foi gravado. Mostre a prévia à pessoa e só confirme se ela concordar.',
-  nadaGravadoComPendencias: 'Nada foi gravado. Resolva as pendências e os erros com a pessoa e chame de novo, sem confirmar.',
+  previaPronta: 'Prévia pronta. Nada foi gravado.',
+  nadaGravadoComPendencias: 'Nada foi gravado. Há pendências ou erros a resolver antes de confirmar.',
   /** O caso ambíguo segue o exemplo literal do spec (8.2, passo 2). */
   tipoAmbiguo: (termo: string, n: number) => `'${termo}' casou com ${n} tipos, escolha um`,
   tipoNaoEncontrado: (termo: string) => `'${termo}' não casou com nenhum tipo, escolha um`,

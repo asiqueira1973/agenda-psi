@@ -16,7 +16,7 @@ const ACAO = 'registrar_despesa';
 
 /** Descrição para o modelo, com a instrução literal da 13.4. */
 export const DESCRICAO =
-  'Registra UMA despesa do consultório em duas chamadas, para clientes sem formulário. Na primeira (sem confirmar), devolve a prévia, as pendências e um token_previa; nada é gravado. Mostre a prévia à pessoa e pergunte se está certo. Se ela mudar algo, chame de novo sem confirmar. Se houver pendência (tipo ambíguo), pergunte qual e chame de novo com tipo_despesa_id. Nunca envie confirmar=true sem mostrar a prévia à pessoa e ela concordar.';
+  'Registra UMA despesa do consultório em duas chamadas, para clientes sem formulário. Sem confirmar, devolve a prévia, as pendências (tipo ambíguo, resolvido com tipo_despesa_id) e um token_previa; nada é gravado. Com confirmar=true e o token_previa, grava o que estava na prévia; se os dados mudarem, o token deixa de valer.';
 
 /** Entrada (13.4): os campos da despesa, mais `confirmar` e `token_previa`. Sem `usuario_id` (P1). */
 export const entrada = z.object({
@@ -26,7 +26,7 @@ export const entrada = z.object({
   data: z.string().optional().describe('Data AAAA-MM-DD. Omita para hoje.'),
   descricao: z.string().optional().describe('Descrição curta, só se a pessoa disser.'),
   observacoes: z.string().optional().describe('Observações, só se a pessoa disser.'),
-  confirmar: z.boolean().optional().describe('true só na segunda chamada, depois de a pessoa concordar com a prévia.'),
+  confirmar: z.boolean().optional().describe('true grava. Exige o token_previa devolvido pela chamada sem confirmar, com os mesmos dados.'),
   token_previa: z.string().optional().describe('O token_previa devolvido pela primeira chamada.'),
 });
 type Entrada = z.infer<typeof entrada>;

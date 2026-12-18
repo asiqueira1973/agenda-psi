@@ -50,7 +50,7 @@ export const edicaoPaciente: DefDeRegistro<Cadastro> = {
   qual: 'alteração de cadastro',
   titulo: doAgente.edicaoPaciente,
   descricaoAbrir: 'Abre o formulário para ALTERAR o cadastro de um paciente já cadastrado: nome, telefone, e-mail, se recebe lembrete por SMS, se está ativo ou inativo, e o preço por sessão (vale a partir de hoje). Preencha SÓ os campos que a pessoa pediu para mudar. Observações não passam por aqui. Não grava nada: a pessoa confere o antes e depois e clica em Salvar.',
-  descricaoFallback: 'Altera o cadastro de um paciente em duas chamadas, para clientes sem formulário. A primeira devolve a prévia (antes e depois), as pendências e um token_previa; nada é gravado. Nunca envie confirmar=true sem mostrar a prévia à pessoa e ela concordar.',
+  descricaoFallback: 'Altera o cadastro de um paciente em duas chamadas, para clientes sem formulário. Sem confirmar, devolve a prévia (antes e depois), as pendências e um token_previa; nada é gravado. Com confirmar=true e o token_previa, grava o que estava na prévia; se os dados mudarem, o token deixa de valer.',
   entrada: z.object({
     paciente: campoPacienteDoModelo,
     nome: z.string().optional().describe('Nome completo novo.'),
@@ -186,7 +186,7 @@ export const trocaHorario: DefDeRegistro<Horario> = {
   qual: 'troca de horário',
   titulo: doAgente.trocaHorario,
   descricaoAbrir: 'Abre o formulário para TROCAR um horário fixo da agenda semanal de um paciente já cadastrado: de um dia/hora para outro. Use para "o Tomás passou de quarta às 9h para quarta às 10h" ou "muda a Laura para quinta". Informe o horário atual se a pessoa disser. Não grava nada: a pessoa confere e clica em Salvar.',
-  descricaoFallback: 'Troca um horário fixo de um paciente em duas chamadas, para clientes sem formulário. A primeira devolve a prévia (antes e depois, e o aviso se coincidir com outro horário), as pendências e um token_previa; nada é gravado. Nunca envie confirmar=true sem mostrar a prévia à pessoa e ela concordar.',
+  descricaoFallback: 'Troca um horário fixo de um paciente em duas chamadas, para clientes sem formulário. Sem confirmar, devolve a prévia (antes e depois, e o aviso se coincidir com outro horário), as pendências e um token_previa; nada é gravado. Com confirmar=true e o token_previa, grava o que estava na prévia; se os dados mudarem, o token deixa de valer.',
   entrada: z.object({
     paciente: campoPacienteDoModelo,
     dia_atual: diaDoModelo.optional().describe('Dia do horário que vai mudar, se a pessoa disser.'),
@@ -254,7 +254,7 @@ export const remocaoHorario: DefDeRegistro<Horario> = {
   qual: 'remoção de horário',
   titulo: doAgente.remocaoHorario,
   descricaoAbrir: 'Abre o formulário para TIRAR um horário fixo da agenda semanal de um paciente (ele parou de vir naquele horário). Use para "o Tomás parou de vir às quartas". Não apaga o paciente nem as sessões. Nada é apagado sem a pessoa confirmar duas vezes no formulário.',
-  descricaoFallback: 'Tira um horário fixo da agenda de um paciente em duas chamadas, para clientes sem formulário. A primeira devolve a prévia, as pendências e um token_previa; nada é apagado. Nunca envie confirmar=true sem mostrar a prévia à pessoa e ela concordar.',
+  descricaoFallback: 'Tira um horário fixo da agenda de um paciente em duas chamadas, para clientes sem formulário. Sem confirmar, devolve a prévia, as pendências e um token_previa; nada é apagado. Com confirmar=true e o token_previa, apaga o que estava na prévia; se os dados mudarem, o token deixa de valer.',
   entrada: z.object({
     paciente: campoPacienteDoModelo,
     dia: diaDoModelo.optional().describe('Dia do horário a tirar, se a pessoa disser.'),

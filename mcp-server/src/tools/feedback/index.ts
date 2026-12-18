@@ -73,10 +73,10 @@ const DESCRICAO_ABRIR =
   'Abre o formulário de feedback para a equipe do Agenda Psi (um problema, erro ou bug no app, uma sugestão de melhoria, ou um elogio), já preenchido com as palavras da pessoa. Não envia nada: a pessoa confere o texto e clica em Enviar. Use quando a pessoa reclamar de algo que não funciona, relatar um erro, sugerir uma melhoria ou elogiar o app.';
 
 const DESCRICAO_FALLBACK =
-  'Envia um feedback para a equipe do Agenda Psi em duas chamadas, para clientes sem formulário. Na primeira (sem confirmar), devolve a prévia do texto e um token_previa; nada é enviado. Mostre o texto à pessoa. Nunca envie confirmar=true sem ela concordar.';
+  'Envia um feedback para a equipe do Agenda Psi em duas chamadas, para clientes sem formulário. Sem confirmar, devolve a prévia do texto e um token_previa; nada é enviado. Com confirmar=true e o token_previa, envia o texto da prévia; se o texto mudar, o token deixa de valer.';
 
 const entradaFallback = entradaAbrir.extend({
-  confirmar: z.boolean().optional().describe('true só na segunda chamada, depois de a pessoa concordar com a prévia.'),
+  confirmar: z.boolean().optional().describe('true grava. Exige o token_previa devolvido pela chamada sem confirmar, com os mesmos dados.'),
   token_previa: z.string().optional().describe('O token_previa devolvido pela primeira chamada.'),
 });
 
