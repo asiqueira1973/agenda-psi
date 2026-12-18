@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { criarApp } from '../src/app.js';
 import { claimsValidas, configDeTeste, leitorSimulado, lerJsonRpc } from './helpers.js';
+import { FORMULARIOS_RESOURCE_URI } from '../src/tools/shared/recurso.js';
 
 const app = criarApp(configDeTeste, { leitorDeClaims: leitorSimulado(claimsValidas()) });
 const base = 'https://mcp.exemplo.com';
@@ -225,5 +226,35 @@ describe('desvio do authorize (épico 3, opção A aprovada): o Claude sempre pe
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
     }));
     expect(r.status).toBe(200);
+  });
+});
+
+/** Um request JSON-RPC qualquer, no formato de 2025, com token válido. */
+async function chamar(method: string, params: Record<string, unknown>) {
+  const r = await app.fetch(new Request(`${base}/mcp`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-11-25', authorization: 'Bearer valido' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  }));
+  expect(r.status).toBe(200);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (await lerJsonRpc(r)).result as any;
+}
+
+describe('recurso dos formulários para qualquer cliente (18/12/2026, 7.6 item 15)', () => {
+  it('o initialize de 2025, com capabilities vazias, anuncia resources', async () => {
+    const r = await chamar('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'teste', version: '1' } });
+    expect(r.capabilities.resources).toBeDefined();
+  });
+  it.each([
+    ['sem capacidades', {}],
+    ['com MCP Apps', { _meta: { 'io.modelcontextprotocol/clientCapabilities': COM_UI } }],
+    ['sem MCP Apps', { _meta: { 'io.modelcontextprotocol/clientCapabilities': { extensions: {} } } }],
+  ])('%s: resources/list traz a página e resources/read a devolve', async (_nome, params) => {
+    const lista = await chamar('resources/list', params);
+    expect(lista.resources.map((x: { uri: string }) => x.uri)).toEqual([FORMULARIOS_RESOURCE_URI]);
+    const lida = await chamar('resources/read', { ...params, uri: FORMULARIOS_RESOURCE_URI });
+    expect(lida.contents[0].mimeType).toBe('text/html;profile=mcp-app');
+    expect(lida.contents[0].text).toContain('<!doctype html>');
   });
 });

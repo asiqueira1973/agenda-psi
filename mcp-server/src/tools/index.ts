@@ -32,9 +32,12 @@ export function registrarFerramentas(server: McpServer, ctx: ToolContext): void 
   // As 9 leituras do agente (épico 4), para qualquer cliente, com ou sem UI.
   registrarLeituras(server, ctx);
 
+  // O recurso dos formulários vai para TODO cliente (DOCUMENTACAO-TECNICA.md 7.6, item 15):
+  // o `initialize` de 2025 traz `capabilities: {}`, lido como "sem UI", e sem recurso
+  // registrado o servidor não anunciava `resources`; o Claude e o diretório não liam a página.
+  registrarRecursoDosFormularios(server);
+
   if (ctx.ui !== 'nao') {
-    // Um recurso só para todos os formulários (4.2; DOCUMENTACAO-TECNICA.md, seção 6).
-    registrarRecursoDosFormularios(server);
     registrarAbrirFormularioDespesa(server, ctx);
     registrarListarTiposDespesa(server, ctx);
     registrarSalvarDespesa(server, ctx);
